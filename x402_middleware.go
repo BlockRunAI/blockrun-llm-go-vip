@@ -477,7 +477,10 @@ func signSolanaPayment(bs58Key, rpcURL, paymentHeader, requestURL string) (strin
 	if err != nil {
 		return "", &blockrun.PaymentError{Message: fmt.Sprintf("failed to parse payment requirements: %v", err)}
 	}
-	option, err := blockrun.ExtractPaymentDetails(paymentReq)
+	// accepts is ordered by the server's preference, not by this client's
+	// ability to sign. Pick the Solana option when the gateway also offers
+	// Base, otherwise the SVM signer would try to settle an EVM authorization.
+	option, err := blockrun.ExtractPaymentDetailsForChain(paymentReq, "solana")
 	if err != nil {
 		return "", &blockrun.PaymentError{Message: fmt.Sprintf("failed to extract payment details: %v", err)}
 	}
@@ -494,7 +497,7 @@ func signPayment(priv *ecdsa.PrivateKey, paymentHeader, requestURL string) (stri
 	if err != nil {
 		return "", &blockrun.PaymentError{Message: fmt.Sprintf("failed to parse payment requirements: %v", err)}
 	}
-	option, err := blockrun.ExtractPaymentDetails(paymentReq)
+	option, err := blockrun.ExtractPaymentDetailsForChain(paymentReq, "base")
 	if err != nil {
 		return "", &blockrun.PaymentError{Message: fmt.Sprintf("failed to extract payment details: %v", err)}
 	}
